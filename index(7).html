@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Математична розминка • Первісна</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#142f30;font:17px/1.5 system-ui,sans-serif}main{width:min(700px,94%);margin:5vh auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin:0 4px 22px;font-weight:700;font-size:15px}header b{display:inline-grid;place-items:center;width:37px;height:37px;background:#153e3c;color:#dfff8a;border-radius:12px;font:26px Georgia;margin-right:9px;vertical-align:middle}article{background:white;border:1px solid #dce1d6;border-radius:26px;overflow:hidden;box-shadow:0 16px 38px #1635320a}section{padding:clamp(20px,5vw,40px)}.cover{background:#113f3c;color:white;position:relative;padding:44px 36px;isolation:isolate}.cover svg{position:absolute;right:0;bottom:0;width:48%;z-index:-1}small{color:#526a67;font-size:15px}.cover small{color:#dbfa93;font-weight:650}h1,h2,p{margin:0 0 18px}h1{line-height:1.1;font-size:clamp(32px,6vw,49px);letter-spacing:-1.5px;margin:18px 0 0}h2{font-size:clamp(21px,4vw,26px);line-height:1.3;margin:24px 0}button{border:none;border-radius:14px;font:inherit;font-weight:650;background:#164e49;color:white;padding:14px 22px;cursor:pointer}button:focus-visible{outline:3px solid #d58916;outline-offset:2px}button:disabled{opacity:.42;cursor:default}button:hover:enabled{filter:brightness(.92)}.primary{width:100%;margin-top:22px}label{display:flex;gap:10px;align-items:center;font-size:16px}input{width:20px;height:20px;accent-color:#164e49}time{font-weight:700;background:#e7f3d0;padding:5px 14px;border-radius:20px;font-variant-numeric:tabular-nums}.track{display:flex;gap:6px;margin-top:16px}.track i{height:5px;background:#e5ebe8;flex:1;border-radius:5px}.track .on{background:#34887b}.option{display:flex;align-items:center;text-align:left;width:100%;gap:14px;background:white;color:#173938;border:1.5px solid #d9e3df;margin:10px 0;padding:13px 16px;font-weight:500}.option b{background:#eff3ef;min-width:33px;text-align:center;padding:4px;border-radius:9px;font-size:16px}.option[aria-pressed=true]{background:#edf7e6;border-color:#186859}.option[aria-pressed=true] b{background:#186859;color:white}.math{font:23px/1.4 Georgia,serif}.back{background:#eff3ef;color:#164e49}footer{margin-top:24px}.item{border-top:1px solid #d9e3df;padding:17px 0}.item p{margin:6px 0}.ok{color:#146455}.bad{color:#a43f23}h2:focus,h1:focus{outline:none}@media(max-width:520px){main{margin:18px auto}.cover{padding:32px 21px}.cover svg{opacity:.55;width:43%}header{font-size:13px}.math{font-size:20px}button{padding:13px 16px}.option{padding:11px;gap:10px}}
+</style>
+<main>
+<header><span><b>∫</b>Математична розминка</span><span>Урок 19</span></header>
+<article id="app"></article>
+</main>
+<script>
+const q=[
+['За якої умови F є первісною функції f на заданому проміжку?',['F(x) = f′(x)','F′(x) = f(x)','F′(x) = f′(x)','F(x) = f(x)'],1,'За означенням похідна первісної дорівнює заданій функції в кожній точці проміжку.'],
+['Яка з функцій є первісною для f(x) = 6x − x²?',['6 − 2x','3x² − x³','6x² − x³/3','3x² − x³/3'],3,'Перевіримо похідною. (3x² − x³/3)′ = 6x − x².'],
+['Знайдіть невизначений інтеграл ∫ sin x dx.',['−cos x + C','cos x + C','−sin x + C','sin x + C'],0,'Похідна −cos x дорівнює sin x. Довільна стала C дає всі первісні.'],
+['Нехай F(x) = x² + C. Знайдіть F(3) − F(1).',['8 + C','4','8','10'],2,'(9 + C) − (1 + C) = 8. Стала скорочується, тому різниця не залежить від вибору первісної.']
+];
+const app=document.querySelector('#app'),letters='АБВГ';
+let answers,pos,deadline,timer,active=false,timed=true;
+function intro(){
+app.innerHTML=`<section class="cover"><svg viewBox="0 0 300 230" aria-hidden="true"><defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M0 25V0H25" fill="none" stroke="#50817b"/></pattern></defs><path fill="url(#g)" d="M0 0H300V230H0Z"/><path d="M50 203Q125 203 250 50V203Z" fill="#dcfa8a" opacity=".2"/><path d="M50 203Q125 203 250 50T310 -30" fill="none" stroke="#dcfa8a" stroke-width="4"/><path d="M50 203H270M250 50V203" stroke="#dcfa8a" stroke-dasharray="5 5"/><circle cx="250" cy="50" r="6" fill="#dcfa8a"/></svg><small>4 запитання · 2 хв 30 с</small><h1>Первісна<br>й невизначений<br>інтеграл</h1></section><section><p>Виберіть одну відповідь у кожному запитанні. До завершення тесту можна повернутися й змінити вибір.</p><label><input type="checkbox" id="timed" ${timed?'checked':''}> Увімкнути таймер на весь тест</label><button class="primary" onclick="start()">Почати тест →</button></section>`;
+}
+function start(){timed=document.querySelector('#timed').checked;answers=Array(q.length).fill(null);pos=0;active=true;deadline=Date.now()+150000;render();if(timed)timer=setInterval(tick,200)}
+function tick(){if(!active||!timed)return;const left=Math.ceil((deadline-Date.now())/1000);if(left<=0)return finish(true);let el=document.querySelector('time');el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=20)el.style.background='#ffe2c9'}
+function render(){
+const [title,options]=q[pos];
+app.innerHTML=`<section><div class="row"><strong>Запитання ${pos+1} з ${q.length}</strong>${timed?'<time aria-label="Залишок часу"></time>':''}</div><div class="track">${q.map((_,i)=>'<i class="'+(i<=pos?'on':'')+'"></i>').join('')}</div><h2 tabindex="-1">${title}</h2>${options.map((x,i)=>`<button class="option" aria-pressed="${answers[pos]===i}" onclick="pick(${i})"><b>${letters[i]}</b><span class="math">${x}</span></button>`).join('')}<footer><button class="back" onclick="move(-1)" ${pos?'':'disabled'}>Назад</button><button id="next" onclick="move(1)" ${answers[pos]===null?'disabled':''}>${pos===q.length-1?'Завершити':'Далі →'}</button></footer></section>`;app.querySelector('h2').focus();tick()
+}
+function pick(i){tick();if(!active)return;answers[pos]=i;app.querySelectorAll('.option').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.querySelector('#next').disabled=false}
+function move(d){tick();if(!active)return;if(pos+d===q.length)return finish(false);pos+=d;render()}
+function finish(expired){
+active=false;clearInterval(timer);let total=q.filter((x,i)=>answers[i]===x[2]).length;
+app.innerHTML=`<section><small>${expired?'Час вийшов':'Тест завершено'}</small><h1 tabindex="-1">${total} з ${q.length}</h1><p style="margin-top:14px">${total===4?'Усі відповіді правильні!':'Перегляньте пояснення до відповідей.'}</p>${q.map(([title,opts,key,why],i)=>{let a=answers[i],ok=a===key;return `<div class="item"><strong>${i+1}. ${title}</strong>${ok?'':`<p class="bad">${a===null?'Відповіді немає':'Ваш вибір — '+opts[a]}</p>`}<p class="ok">✓ ${opts[key]}</p><small>${why}</small></div>`}).join('')}<button class="primary" onclick="intro();window.scrollTo(0,0)">Пройти ще раз</button></section>`;app.querySelector('h1').focus();window.scrollTo(0,0)
+}
+intro()
+</script>
+</html>
